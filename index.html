@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP_CONSULT - Sistema de Processamento Salarial</title>
+    <!-- Dexie.js for IndexedDB -->
+    <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.js"></script>
+    <script src="https://unpkg.com/dexie-export-import@1.0.3/dist/dexie-export-import.js"></script>
+    <!-- HTML2PDF for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <!-- DataTables JS & CSS com Botões Globais -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.colVis.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Select2 for Searchable Selects -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="login-container" style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+        <!-- Login content will be injected by JS -->
+    </div>
+
+    <div class="app-container" style="display: none;" id="main-app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header" style="display: flex; align-items: center; gap: 12px; padding: 1.5rem;">
+                <img src="img/logo_erp.png" onerror="this.style.visibility='hidden'" style="height: 40px; width: 40px; object-fit: contain; border-radius: 4px;">
+                <div>
+                    <h2 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: white;">ERP_CONSULT</h2>
+                    <p style="margin: 0; font-size: 0.7rem; color: #94a3b8;">Gestão Empresarial</p>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <!-- Módulo de Vendas -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="window.toggleNavGroup(this)">
+                        <span><i class="fas fa-shopping-cart"></i> Vendas</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="#" class="nav-item" data-target="vendas_clientes"><i class="fas fa-users"></i> Clientes</a>
+                        <a href="#" class="nav-item" data-target="vendas_produtos"><i class="fas fa-box"></i> Produtos/Serviços</a>
+                        <a href="#" class="nav-item" data-target="vendas_faturacao"><i class="fas fa-file-invoice-dollar"></i> Faturação</a>
+                        <a href="#" class="nav-item" data-target="vendas_relatorios"><i class="fas fa-chart-line"></i> Relatórios Vendas</a>
+                    </div>
+                </div>
+                
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="window.toggleNavGroup(this)">
+                        <span><i class="fas fa-users"></i> Salários e RH</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="#" class="nav-item active" data-target="dashboard"><i class="fas fa-home"></i> Dashboard</a>
+                        <a href="#" class="nav-item" data-target="colaboradores"><i class="fas fa-user-friends"></i> Colaboradores</a>
+                        <a href="#" class="nav-item" data-target="funcoes"><i class="fas fa-briefcase"></i> Funções</a>
+                        <a href="#" class="nav-item" data-target="infotipos"><i class="fas fa-tags"></i> Infotipos</a>
+                        <a href="#" class="nav-item" data-target="calcular"><i class="fas fa-calculator"></i> Calcular</a>
+                        <a href="#" class="nav-item" data-target="processamento"><i class="fas fa-file-invoice-dollar"></i> Processamentos</a>
+                        <a href="#" class="nav-item" data-target="bancario"><i class="fas fa-university"></i> Coordenadas Bancárias</a>
+                        <a href="#" class="nav-item" data-target="relatorios"><i class="fas fa-chart-pie"></i> Relatórios e Recibos</a>
+                    </div>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="window.toggleNavGroup(this)">
+                        <span><i class="fas fa-book"></i> Contabilidade</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="#" class="nav-item" data-target="lancamentos"><i class="fas fa-book-open"></i> Lançamentos (Diários)</a>
+                        <a href="#" class="nav-item" data-target="relatorios_contabeis"><i class="fas fa-chart-line"></i> Mapas e Relatórios</a>
+                        <a href="#" class="nav-item" data-target="tabelas_aux"><i class="fas fa-list-alt"></i> Tabelas Auxiliares</a>
+                        <a href="#" class="nav-item" data-target="contabilidade"><i class="fas fa-project-diagram"></i> Mapeamento Contábil</a>
+                    </div>
+                </div>
+                
+
+                <!-- Módulo de Recursos Humanos -->
+                <div class="nav-group">
+                    <div class="nav-group-header" onclick="window.toggleNavGroup(this)">
+                        <span><i class="fas fa-cogs"></i> Sistema</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="nav-group-items">
+                        <a href="#" class="nav-item" data-target="configuracoes"><i class="fas fa-cog"></i> Configurações / Backup</a>
+                        <a href="#" class="nav-item" data-target="audit_logs"><i class="fas fa-history"></i> Histórico de Movimentos</a>
+                    </div>
+                </div>
+
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div style="display:flex; align-items:center; gap:1rem;">
+                    <button id="sidebar-toggle" class="btn btn-outline mobile-menu-toggle" style="display:none; padding:0.5rem; width:40px;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <button id="nav-back-button" class="btn btn-outline" onclick="window.navigationBack()" title="Voltar para a tela anterior" style="padding:0.5rem; width:40px; border-radius:50%; display:none; align-items:center; justify-content:center;">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="header-info">
+                        <h1 id="active-company-name">Carregando Empresa...</h1>
+                        <span class="nif-badge" id="active-company-nif">NIF: ---</span>
+                    </div>
+                </div>
+                <div class="header-actions" style="display:flex; align-items:center; gap:0.75rem;">
+                    <button class="btn btn-outline" onclick="window.toggleResponsiveMode()" title="Activar Módulos Responsivos">
+                        <i class="fas fa-mobile-alt"></i> Modo Responsivo
+                    </button>
+                    <select id="global-company-select" class="form-control" style="width: auto; min-width: 200px;" onchange="window.changeActiveCompany(this.value)">
+                        <option value="">Aguarde...</option>
+                    </select>
+                    <div class="user-profile" style="display: flex; align-items: center; gap: 0.75rem; padding-left: 0.75rem; border-left: 1px solid #e2e8f0;">
+                        <div style="text-align: right;">
+                            <p id="current-user-name" style="margin: 0; font-size: 0.875rem; font-weight: 600; color: #1e293b;">Admin</p>
+                            <p id="current-user-role" style="margin: 0; font-size: 0.7rem; color: #64748b;">Super Admin</p>
+                        </div>
+                        <button class="btn btn-outline" onclick="window.handleLogout()" title="Sair do Sistema" style="padding: 0.5rem; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #ef4444; border-color: #fee2e2;">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Views -->
+            <div id="view-container" class="view-container">
+                <!-- Views will be injected here by app.js -->
+            </div>
+        </main>
+    </div>
+
+    <!-- PDF.js for AI agent PDF text extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>if(typeof pdfjsLib!=='undefined') pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+    <!-- Scripts -->
+    <script src="js/db.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/ui_aux.js"></script>
+    <script src="js/ui_lancamentos.js"></script>
+    <script src="js/ui_reports.js"></script>
+    <script src="js/ui_sales.js"></script>
+    <script src="js/ui_ai_agent.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
